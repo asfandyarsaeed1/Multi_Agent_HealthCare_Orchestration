@@ -48,15 +48,17 @@ JWT_TTL_HOURS = 12
 
 app = FastAPI(title="MedAgent API", version="3.0.0")
 
-# CORS — explicit list of dev origins (better than `*` which forbids credentials).
-# Add your prod origin to this list when you deploy.
-_DEV_ORIGINS = [
-    "http://127.0.0.1:3000",
-    "http://localhost:3000",
-]
+# CORS — explicit allowlist (cannot use `*` with credentials).
+# Local dev defaults plus anything in ALLOWED_ORIGINS env (comma-separated).
+# In production, set ALLOWED_ORIGINS=https://your-app.vercel.app on Render.
+_DEFAULT_ORIGINS = ["http://127.0.0.1:3000", "http://localhost:3000"]
+_extra = [o.strip() for o in os.environ.get("ALLOWED_ORIGINS", "").split(",") if o.strip()]
+_ALLOWED_ORIGINS = _DEFAULT_ORIGINS + _extra
+logger.info("CORS allowed origins: %s", _ALLOWED_ORIGINS)
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=_DEV_ORIGINS,
+    allow_origins=_ALLOWED_ORIGINS,
     allow_credentials=True,
     allow_methods=["GET", "POST", "OPTIONS"],
     allow_headers=["Authorization", "Content-Type"],

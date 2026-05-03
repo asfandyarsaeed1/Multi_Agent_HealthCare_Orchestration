@@ -1,0 +1,48 @@
+# Render Blueprint — one-click deploy of the FastAPI backend.
+# https://render.com/docs/blueprint-spec
+#
+# To deploy:
+#   1. Push this file to GitHub (already done).
+#   2. In Render dashboard → "New +" → "Blueprint" → pick this repo.
+#   3. Render reads this file and creates the service.
+#   4. Add the secrets listed below in the Environment tab — they are NOT in this file.
+
+services:
+  - type: web
+    name: medagent-backend
+    runtime: python
+    region: oregon
+    plan: free                     # 512 MB RAM, sleeps after 15 min idle on free tier
+    branch: main
+    rootDir: .                     # repo root (uses pyproject.toml)
+    pythonVersion: "3.12"
+
+    # uv installs deps from pyproject.toml + uv.lock (reproducible).
+    buildCommand: pip install uv && uv sync --frozen --no-dev
+
+    # Render sets $PORT — bind 0.0.0.0 so the proxy can reach uvicorn.
+    startCommand: uv run uvicorn backend.main:app --host 0.0.0.0 --port $PORT
+
+    healthCheckPath: /health
+
+    envVars:
+      # Non-secret defaults — Render sets these directly.
+      - key: DB_SCHEMA
+        value: medagent
+      - key: LLM_MODEL
+        value: openai/gpt-oss-20b:free
+      - key: TRIAGE_TIMEOUT_S
+        value: "20"
+
+      # Secrets — `sync: false` tells Render to leave these unset and prompt
+      # the operator in the dashboard. Never commit the real values.
+      - key: DATABASE_URL
+        sync: false                # postgresql://...neon.tech/...?sslmode=require
+      - key: Qwen_API_KEY
+        sync: false                # OpenRouter key (sk-or-v1-...)
+      - key: JWT_SECRET
+        sync: false                # 32-byte hex; generate with secrets.token_hex(32)
+      - key: DISCORD_BOT_TOKEN
+        sync: false                # Discord bot token
+      - key: ALLOWED_ORIGINS
+        sync: false                # https://<your-app>.vercel.app  (set after Vercel deploy)
