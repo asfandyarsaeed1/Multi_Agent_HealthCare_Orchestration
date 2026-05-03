@@ -1,0 +1,52 @@
+# ── Secrets ──────────────────────────────────────────────────────────
+# Never commit real credentials. Copy .env.example to .env locally.
+.env
+.env.local
+.env.*.local
+*/.env
+*/.env.local
+*/.env.*.local
+
+# ── Python ───────────────────────────────────────────────────────────
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ── Node / Next.js ───────────────────────────────────────────────────
+node_modules/
+.next/
+out/
+build/
+dist/
+.npm/
+.pnpm-store/
+.turbo/
+
+# ── Personal trackers (do not push) ──────────────────────────────────
+medagent/project_dir/
+medagent/_fixtures/
+
+# ── Local dev artifacts ──────────────────────────────────────────────
+*.log
+backend.out.log
+backend.err.log
+page.html
+*.tmp
+
+# ── Claude Code session state ────────────────────────────────────────
+.claude/
+
+# ── IDE ──────────────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+
+# ── OS ───────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db

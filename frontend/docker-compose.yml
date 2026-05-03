@@ -1,0 +1,28 @@
+# Run: docker compose -f frontend/docker-compose.yml up --build
+# Open: http://localhost:3000
+#
+# Backend must be running on the host at port 8000:
+#   uv run uvicorn backend.main:app --port 8000
+
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    # Bind dev server to 0.0.0.0 so Docker's port forward can reach it
+    # (default `next dev` listens on 127.0.0.1 inside the container).
+    command: ["npm", "run", "dev", "--", "-H", "0.0.0.0"]
+    ports:
+      - "3000:3000"
+    volumes:
+      # bind-mount the source so edits hot-reload, but keep node_modules inside container.
+      - .:/app
+      - /app/node_modules
+      - /app/.next
+    environment:
+      # Polling-based file watcher — bind-mount inotify is unreliable on Windows/Docker Desktop.
+      - WATCHPACK_POLLING=true
+      - CHOKIDAR_USEPOLLING=true
+      # The browser (running on the host) hits localhost:8000 directly — NOT host.docker.internal,
+      # because all our API calls are client-side from the browser.
+      - NEXT_PUBLIC_API_URL=http://127.0.0.1:8000
